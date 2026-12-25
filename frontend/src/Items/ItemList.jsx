@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGetItemsQuery } from '../store/apiSlice';
 
@@ -8,16 +8,23 @@ export default function ItemList() {
   const [selectedMode, setSelectedMode] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('');
 
+  // Get items from backend
   const { data: items = [], error, isLoading } = useGetItemsQuery();
 
+  // ✅ Safe filtering logic
   const filteredItems = useMemo(() => {
-    return items.filter(item => {
-      const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           item.description?.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = !selectedCategory || item.category === selectedCategory;
-      const matchesMode = !selectedMode || item.mode === selectedMode;
-      const matchesStatus = !selectedStatus || item.status === selectedStatus;
-      
+    return items.filter((item) => {
+      const title = item?.title || '';
+      const description = item?.description || '';
+
+      const matchesSearch =
+        title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        description.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesCategory = !selectedCategory || item?.category === selectedCategory;
+      const matchesMode = !selectedMode || item?.mode === selectedMode;
+      const matchesStatus = !selectedStatus || item?.status === selectedStatus;
+
       return matchesSearch && matchesCategory && matchesMode && matchesStatus;
     });
   }, [items, searchTerm, selectedCategory, selectedMode, selectedStatus]);
@@ -26,6 +33,7 @@ export default function ItemList() {
   const modes = ['repair-request', 'offer-free'];
   const statuses = ['open', 'in-progress', 'fixed', 'taken'];
 
+  // ✅ Loading state
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -37,6 +45,7 @@ export default function ItemList() {
     );
   }
 
+  // ✅ Error state
   if (error) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -50,18 +59,16 @@ export default function ItemList() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
+      {/* 🌟 Hero Section */}
       <div className="bg-gradient-to-r from-green-600 to-blue-600 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-4xl md:text-6xl font-bold mb-4">
-              Find • Repair • Reuse
-            </h1>
+            <h1 className="text-4xl md:text-6xl font-bold mb-4">Find • Repair • Reuse</h1>
             <p className="text-xl md:text-2xl mb-8 opacity-90">
               Discover items that need a second life or find what you're looking for
             </p>
-            
-            {/* Search Bar */}
+
+            {/* 🔍 Search Bar */}
             <div className="max-w-2xl mx-auto">
               <div className="relative">
                 <input
@@ -72,8 +79,18 @@ export default function ItemList() {
                   className="w-full px-6 py-4 text-lg rounded-full text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-white focus:ring-opacity-30"
                 />
                 <div className="absolute inset-y-0 right-0 flex items-center pr-6">
-                  <svg className="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  <svg
+                    className="h-6 w-6 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    />
                   </svg>
                 </div>
               </div>
@@ -82,7 +99,7 @@ export default function ItemList() {
         </div>
       </div>
 
-      {/* Filters */}
+      {/* 🧩 Filters Section */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -92,7 +109,7 @@ export default function ItemList() {
               className="px-4 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500"
             >
               <option value="">All Categories</option>
-              {categories.map(category => (
+              {categories.map((category) => (
                 <option key={category} value={category}>
                   {category.charAt(0).toUpperCase() + category.slice(1)}
                 </option>
@@ -105,7 +122,7 @@ export default function ItemList() {
               className="px-4 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500"
             >
               <option value="">All Types</option>
-              {modes.map(mode => (
+              {modes.map((mode) => (
                 <option key={mode} value={mode}>
                   {mode === 'repair-request' ? 'Repair Request' : 'Free Offer'}
                 </option>
@@ -118,7 +135,7 @@ export default function ItemList() {
               className="px-4 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500"
             >
               <option value="">All Status</option>
-              {statuses.map(status => (
+              {statuses.map((status) => (
                 <option key={status} value={status}>
                   {status.charAt(0).toUpperCase() + status.slice(1)}
                 </option>
@@ -132,7 +149,7 @@ export default function ItemList() {
         </div>
       </div>
 
-      {/* Items Grid */}
+      {/* 🧱 Items Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {filteredItems.length === 0 ? (
           <div className="text-center py-12">
@@ -150,7 +167,7 @@ export default function ItemList() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredItems.map(item => (
+            {filteredItems.map((item) => (
               <Link
                 key={item._id}
                 to={`/items/${item._id}`}
@@ -160,61 +177,97 @@ export default function ItemList() {
                   {item.images && item.images.length > 0 ? (
                     <img
                       src={`http://localhost:5000${item.images[0]}`}
-                      alt={item.title}
+                      alt={item.title || 'Item image'}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       onError={(e) => {
-                        e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNGM0Y0RjYiLz48cGF0aCBkPSJNNjcuNSA5MEM2Ny41IDg0LjQ3NzIgNzIuNDc3MiA4MCA3OCA4MFM4OC41IDg0LjQ3NzIgODguNSA5MEM4OC41IDk1LjUyMjggODMuNTIyOCAxMDAgNzggMTAwUzY3LjUgOTUuNTIyOCA2Ny41IDkwWiIgZmlsbD0iIzlDQTNBRiIvPjxwYXRoIGQ9Ik0xMTcuNSA4MEM5OS41IDE3NC41IDY4LjUgMTYwLjUgNTYuNSAxNDBDNDQuNSAxMTkuNSA2NS41IDkyIDc4IDkyQzEwNS41IDkyIDEzNS41IDE3NC41IDExNy41IDgwWiIgZmlsbD0iIzlDQTNBRiIvPjxwYXRoIGQ9Ik0xNDMuNSAxNDBDMTQzLjUgMTIzIDEzNy41IDEyMCAxMzIgMTIwQzEyNi41IDEyMCAxMjAuNSAxMjMgMTIwLjUgMTQwUzEzNy41IDE0MCAxNDMuNSAxNDBaIiBmaWxsPSIjOUNBM0FGIi8+PC9zdmc+';
+                        e.target.src =
+                          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNFNEU0RTQiLz48dGV4dCB4PSI1MCIgeT0iMTAwIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNzc3Ij5ObyBJbWFnZTwvdGV4dD48L3N2Zz4=';
                       }}
                     />
                   ) : (
                     <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                      <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      <svg
+                        className="w-16 h-16 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1}
+                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        />
                       </svg>
                     </div>
                   )}
-                  
-                  {/* Status Badge */}
+
+                  {/* 🟢 Status Badge */}
                   <div className="absolute top-2 left-2">
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                      item.status === 'open' ? 'bg-green-100 text-green-800' :
-                      item.status === 'in-progress' ? 'bg-yellow-100 text-yellow-800' :
-                      item.status === 'fixed' ? 'bg-blue-100 text-blue-800' :
-                      'bg-gray-100 text-gray-800'
-                    }`}>
+                    <span
+                      className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                        item.status === 'open'
+                          ? 'bg-green-100 text-green-800'
+                          : item.status === 'in-progress'
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : item.status === 'fixed'
+                          ? 'bg-blue-100 text-blue-800'
+                          : 'bg-gray-100 text-gray-800'
+                      }`}
+                    >
                       {item.status}
                     </span>
                   </div>
 
-                  {/* Mode Badge */}
+                  {/* 🟣 Mode Badge */}
                   <div className="absolute top-2 right-2">
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                      item.mode === 'repair-request' ? 'bg-orange-100 text-orange-800' : 'bg-purple-100 text-purple-800'
-                    }`}>
+                    <span
+                      className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                        item.mode === 'repair-request'
+                          ? 'bg-orange-100 text-orange-800'
+                          : 'bg-purple-100 text-purple-800'
+                      }`}
+                    >
                       {item.mode === 'repair-request' ? '🔧 Repair' : '🎁 Free'}
                     </span>
                   </div>
                 </div>
 
+                {/* 📋 Item Details */}
                 <div className="p-4">
                   <h3 className="text-lg font-semibold text-gray-900 mb-2 group-hover:text-green-600 transition-colors duration-200">
-                    {item.title}
+                    {item.title || 'Untitled Item'}
                   </h3>
-                  
+
                   <p className="text-gray-600 text-sm mb-3 line-clamp-2">
                     {item.description || 'No description available'}
                   </p>
 
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800">
-                      {item.category}
+                      {item.category || 'Uncategorized'}
                     </span>
-                    
-                    {item.owner && (
+
+                    {item.owner && item.owner.city && (
                       <div className="flex items-center text-sm text-gray-500">
-                        <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <svg
+                          className="w-4 h-4 mr-1"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
                         </svg>
                         {item.owner.city}
                       </div>
